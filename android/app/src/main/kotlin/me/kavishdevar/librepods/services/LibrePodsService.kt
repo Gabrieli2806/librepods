@@ -1368,6 +1368,10 @@ class LibrePodsService: Service() {
     }
 
     private fun processHeartRateSample(heartRateSample: HeartRateSample, interval: Duration, alertThreshold: Int) {
+        me.kavishdevar.librepods.presentation.widgets.HeartRateWidget.publish(
+            this, heartRateSample.bpm, heartRateSample.timestamp.toJavaInstant().toEpochMilli()
+        )
+
         CoroutineScope(Dispatchers.IO).launch {
             Log.d(TAG, "inserting to local db")
             heartRateRepository.insert(heartRateSample)
