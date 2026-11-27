@@ -2,7 +2,8 @@
     android:id="@+id/heart_rate_widget" style="@style/Widget.LibrePods.AppWidget.Container"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:gravity="center_vertical" android:orientation="horizontal"
-    android:padding="16dp" android:background="@drawable/bg_widget">
+    android:padding="16dp" android:background="@drawable/bg_widget"
+    android:theme="@style/Theme.LibrePods.AppWidgetContainer">
     <ImageView android:layout_width="32dp" android:layout_height="32dp"
         android:contentDescription="@string/heart_rate" android:src="@drawable/ic_pulse_alert" android:tint="@color/white" />
     <LinearLayout android:id="@+id/heart_rate_content" android:layout_width="wrap_content" android:layout_height="wrap_content"
