@@ -114,6 +114,7 @@ android {
     productFlavors {
         create("foss") {
             dimension = "env"
+            applicationIdSuffix = ".pulsewidget"
             buildConfigField("Boolean", "PLAY_BUILD", "false")
         }
         create("play") {
