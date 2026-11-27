@@ -14,6 +14,16 @@ class HeartRateWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { updateWidget(context, manager, it) }
     }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        updateWidget(context, manager, appWidgetId)
+    }
+
     companion object {
         private const val PREFS = "heart_rate_widget"
         fun publish(context: Context, bpm: Int, timestampMillis: Long) {
@@ -28,6 +38,31 @@ class HeartRateWidget : AppWidgetProvider() {
             val bpm = prefs.getInt("bpm", 0)
             val timestamp = prefs.getLong("timestamp", 0L)
             val views = RemoteViews(context.packageName, R.layout.heart_rate_widget)
+            val options = manager.getAppWidgetOptions(id)
+            val compact = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) < 120
+            views.setInt(
+                R.id.heart_rate_widget,
+                "setOrientation",
+                if (compact) android.widget.LinearLayout.VERTICAL else android.widget.LinearLayout.HORIZONTAL
+            )
+            views.setInt(
+                R.id.heart_rate_widget,
+                "setGravity",
+                if (compact) android.view.Gravity.CENTER else android.view.Gravity.CENTER_VERTICAL
+            )
+            val density = context.resources.displayMetrics.density
+            val outerPadding = ((if (compact) 6 else 16) * density).toInt()
+            views.setViewPadding(R.id.heart_rate_widget, outerPadding, outerPadding, outerPadding, outerPadding)
+            views.setViewLayoutMargin(
+                R.id.heart_rate_content,
+                RemoteViews.MARGIN_START,
+                if (compact) 0f else 14f,
+                android.util.TypedValue.COMPLEX_UNIT_DIP
+            )
+            views.setViewVisibility(R.id.heart_rate_title, if (compact) android.view.View.GONE else android.view.View.VISIBLE)
+            views.setViewVisibility(R.id.heart_rate_unit, if (compact) android.view.View.GONE else android.view.View.VISIBLE)
+            views.setViewVisibility(R.id.heart_rate_updated, if (compact) android.view.View.GONE else android.view.View.VISIBLE)
+            views.setTextViewTextSize(R.id.heart_rate_value, 0, if (compact) 20f else 32f)
             views.setTextViewText(R.id.heart_rate_value, if (bpm > 0) bpm.toString() else "--")
             views.setTextViewText(R.id.heart_rate_updated, if (timestamp > 0L)
                 context.getString(R.string.heart_rate_widget_updated, android.text.format.DateFormat.getTimeFormat(context).format(timestamp))
